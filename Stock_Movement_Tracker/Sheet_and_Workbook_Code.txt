@@ -1,0 +1,38 @@
+=====================================================================
+ PASTE THESE TWO BLOCKS INTO THE VBA EDITOR (Alt+F11)
+=====================================================================
+
+---------------------------------------------------------------------
+BLOCK 1  ->  double-click "ThisWorkbook" in the left pane and paste:
+---------------------------------------------------------------------
+Private Sub Workbook_Open()
+    ThisWorkbook.Worksheets("Dashboard").Activate
+    Application.Calculate
+End Sub
+
+
+---------------------------------------------------------------------
+BLOCK 2  ->  double-click the sheet module for "Entry Form" and paste:
+---------------------------------------------------------------------
+Private Sub Worksheet_Change(ByVal Target As Range)
+    Dim m As Variant
+    If Target.Cells.Count > 1 Then Exit Sub
+    On Error GoTo CleanUp
+    Application.EnableEvents = False
+
+    ' Picking a Name auto-fills the Department from the Lists sheet
+    If Not Intersect(Target, Me.Range("C6")) Is Nothing Then
+        If Len(Me.Range("C6").Value) > 0 Then
+            m = Application.Match(Me.Range("C6").Value, ThisWorkbook.Worksheets("Lists").Range("A5:A104"), 0)
+            If Not IsError(m) Then
+                Me.Range("C7").Value = ThisWorkbook.Worksheets("Lists").Cells(4 + m, 2).Value
+            End If
+        End If
+    End If
+
+    ' Changing the Category clears the dependent Item
+    If Not Intersect(Target, Me.Range("C8")) Is Nothing Then Me.Range("C9").ClearContents
+
+CleanUp:
+    Application.EnableEvents = True
+End Sub
